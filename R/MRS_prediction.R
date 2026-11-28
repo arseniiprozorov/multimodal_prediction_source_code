@@ -104,17 +104,44 @@ MRS_prediction$arsenii_parietal_sup_l_act <- scale(MRS_prediction$arsenii_pariet
 
 
 ## Long format 
-X2026_06_16_MRS_prediction_long <- read_excel("C:/Users/okkam/Desktop/MRS_prediction_longitudinal_master.xlsx")
-MRS_prediction_long <- X2026_06_16_MRS_prediction_long
+#X2026_06_16_MRS_prediction_long <- read_excel("C:/Users/okkam/Desktop/labo/article 2/Longitudinal_Multimodal_Data_CIMAQ/article_prediction/2026-06-16_MRS_prediction_long.xlsx")
+#MRS_prediction_long <- X2026_06_16_MRS_prediction_long
+MRS_prediction_long <- reshape(as.data.frame(MRS_prediction),direction = "long",varying = list(
+    c("initiale_age", "suivi_2_ans_age", "suivi_4_ans_age", "suivi_6_ans_age", "suivi_8_ans_age"),
+    c("initiale_moca_score_total_30", "suivi_2_ans_moca_score_total_30",
+      "suivi_4_ans_moca_score_total_30", "suivi_6_ans_moca_score_total_30",
+      "suivi_8_ans_moca_score_total_30")),
+  v.names = c("age", "moca"),timevar = "visit",
+  times = c("initiale", "suivi_2_ans", "suivi_4_ans", "suivi_6_ans", "suivi_8_ans"),idvar = "pscid")
+
+MRS_prediction_long <- MRS_prediction_long[!is.na(MRS_prediction_long$moca), ]
+MRS_prediction_long$initiale_age <- ave(MRS_prediction_long$age, MRS_prediction_long$pscid, FUN = min)
+MRS_prediction_long$years_from_baseline <- MRS_prediction_long$age - MRS_prediction_long$initiale_age
+
+
+MRS_prediction_long$m_m_precuneus_z <- as.numeric(MRS_prediction_long$m_m_precuneus_z)
+MRS_prediction_long$m_m_acc_z <- as.numeric(MRS_prediction_long$m_m_acc_z)
+MRS_prediction_long$plasma_ptau217_z <- as.numeric(MRS_prediction_long$plasma_ptau217_z)
+MRS_prediction_long$cortical_thickness_adsignature_dickson_z <- as.numeric(MRS_prediction_long$cortical_thickness_adsignature_dickson_z)
+MRS_prediction_long$hipp_mean_z <- as.numeric(MRS_prediction_long$hipp_mean_z)
+MRS_prediction_long$arsenii_hippocampus_avg_act <- as.numeric(MRS_prediction_long$arsenii_hippocampus_avg_act)
+MRS_prediction_long$arsenii_parietal_sup_l_act <- as.numeric(MRS_prediction_long$arsenii_parietal_sup_l_act)
+
+
 lapply(MRS_prediction_long,class)
 names(MRS_prediction_long)
 
-MRS_prediction_long$arsenii_hippocampus_avg_act <- winsorize_iqr(MRS_prediction_long$arsenii_hippocampus_avg_act, 1.5)
-MRS_prediction_long$arsenii_parietal_sup_l_act <- winsorize_iqr(MRS_prediction_long$arsenii_parietal_sup_l_act, 1.5)
 
-MRS_prediction_long$hippocampus_avg_raw <- (MRS_prediction_long$activation_hippocampus_l + MRS_prediction_long$activation_hippocampus_r) / 2
+#MRS_prediction_long$arsenii_hippocampus_avg_act <- winsorize_iqr(MRS_prediction_long$arsenii_hippocampus_avg_act, 1.5)
+#MRS_prediction_long$arsenii_parietal_sup_l_act <- winsorize_iqr(MRS_prediction_long$arsenii_parietal_sup_l_act, 1.5)
+#MRS_prediction_long$hippocampus_avg_raw <- (MRS_prediction_long$activation_hippocampus_l + MRS_prediction_long$activation_hippocampus_r) / 2
 
-
+jmv::descriptives(
+  data = MRS_prediction_long,
+  vars = vars(slope_regression_yearly, sustained_decliner, ever_declined, decliner_regression,
+              m_m_precuneus, m_m_acc, plasma_ptau217,cortical_thickness_adsignature_dickson, 
+              hipp_mean,arsenii_hippocampus_avg_act, arsenii_parietal_sup_l_act),
+  splitBy = sustained_decliner,sd = TRUE,iqr = TRUE,skew = TRUE,kurt = TRUE)
 
 
 
@@ -260,7 +287,8 @@ summary(mixed_model_ptau217)
 #anova(mixed_model_ptau217)
 
 #   Glutamate 
-mixed_model_precuneus <- lmer(moca ~  m_m_precuneus_z * years_from_baseline + sexe + diagnostic_nick + education + (1 | pscid),  
+# Precuneus 
+mixed_model_precuneus <- lmer(moca ~  m_m_precuneus_z * years_from_baseline + sexe + diagnostic_nick + education + initiale_age +(1 | pscid),  
   ,REML = FALSE, data = MRS_prediction_long)
 summary(mixed_model_precuneus)
 
@@ -438,7 +466,6 @@ summary(step_result$model)
 #step_aic_result <- ols_step_backward_aic(full_lm_model, details = TRUE)
 #print(step_aic_result)
 #summary(step_aic_result)
-
 
 
 ############### Habib theory driven ###########

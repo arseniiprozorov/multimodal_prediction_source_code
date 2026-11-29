@@ -1,22 +1,8 @@
 
 
-##### Table 1 sensetivity analysis #######
-#   pTau217 
-mixed_model_ptau217 <- lmer(moca ~ years_from_baseline * plasma_ptau217_z + age_difference + sexe + diagnostic_nick + education + initiale_age +(1 | pscid),  
-                            data = MRS_prediction_long)
-summary(mixed_model_ptau217)
-
-mixed_model_ptau217 <- lmer(moca ~ years_from_baseline * plasma_ptau217_z * age_difference + sexe + diagnostic_nick + education + initiale_age +(1 | pscid),  
-                            data = MRS_prediction_long)
-summary(mixed_model_ptau217)
-
-mixed_model_ptau217 <- lmer(moca ~ years_from_baseline * plasma_ptau217_z + years_from_baseline * age_difference + sexe + diagnostic_nick + education + initiale_age +(1 | pscid),  
-                            data = MRS_prediction_long)
-summary(mixed_model_ptau217)
 
 
-
-### Table 2 sensetivity analysis #####
+### Table 1 sensetivity analysis #####
 # 1. Plasma p-tau217 (Adjusted)
 model_glu_ptau217_cov <- glm(decliner_regression ~ plasma_ptau217_z + sexe + initiale_age, data = MRS_prediction, family = "binomial")
 summary(model_glu_ptau217_cov)
@@ -67,6 +53,25 @@ overall_m_sig(model_full_step_sig)
 
 
 
+
+##### Table 2 sensetivity analysis #######
+#   pTau217 
+mixed_model_ptau217 <- lmer(moca ~ years_from_baseline * plasma_ptau217_z + age_difference + sexe + diagnostic_nick + education + initiale_age +(1 | pscid),  
+                            data = MRS_prediction_long)
+summary(mixed_model_ptau217)
+
+mixed_model_ptau217 <- lmer(moca ~ years_from_baseline * plasma_ptau217_z * age_difference + sexe + diagnostic_nick + education + initiale_age +(1 | pscid),  
+                            data = MRS_prediction_long)
+summary(mixed_model_ptau217)
+
+mixed_model_ptau217 <- lmer(moca ~ years_from_baseline * plasma_ptau217_z + years_from_baseline * age_difference + sexe + diagnostic_nick + education + initiale_age +(1 | pscid),  
+                            data = MRS_prediction_long)
+summary(mixed_model_ptau217)
+
+
+
+
+#################### Table 3  sensetivity #####################################
 
 
 

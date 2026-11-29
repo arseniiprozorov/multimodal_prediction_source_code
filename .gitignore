@@ -1,0 +1,17 @@
+# R artifacts & data
+.RData
+.RDataTmp*
+.Rhistory
+.Rproj.user/
+*.xlsx
+*.csv
+*.rds
+
+# Python / Jupyter
+.ipynb_checkpoints/
+__pycache__/
+
+# Editor / OS
+.vscode/
+.DS_Store
+Thumbs.db

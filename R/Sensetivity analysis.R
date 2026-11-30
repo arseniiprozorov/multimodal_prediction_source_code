@@ -1,7 +1,6 @@
 
 
 
-
 ### Table 1 sensetivity analysis #####
 # 1. Plasma p-tau217 (Adjusted)
 model_glu_ptau217_cov <- glm(decliner_regression ~ plasma_ptau217_z + sexe + initiale_age, data = MRS_prediction, family = "binomial")
@@ -71,12 +70,118 @@ summary(mixed_model_ptau217)
 
 
 
-#################### Table 3  sensetivity #####################################
+#################### Table 3  sensetivity (objective 1) lmer Multimodal #####################################
+
+
+
+############### Habib theory driven ###########
+MRS_long_54 <- na.omit(MRS_prediction_long[, c("pscid", "moca", "years_from_baseline",
+  "m_m_acc_z", "m_m_precuneus_z","plasma_ptau217_z", "cortical_thickness_adsignature_dickson_z",
+  "age_difference", "sexe", "diagnostic_nick", "education", "initiale_age")])
+
+
+# ACC Glutamate 
+lmm_core_acc <- lmer(moca ~ years_from_baseline * (plasma_ptau217_z + cortical_thickness_adsignature_dickson_z) +
+    m_m_acc_z + age_difference + sexe + diagnostic_nick + education + initiale_age + (1 | pscid), data = MRS_long_54, REML = FALSE) 
+summary(lmm_core_acc)
+
+lmm_acc <- lmer(moca ~ years_from_baseline * (plasma_ptau217_z + cortical_thickness_adsignature_dickson_z + m_m_acc_z) +
+    age_difference + sexe + diagnostic_nick + education + initiale_age + (1 | pscid),data = MRS_long_54, REML = FALSE)
+summary(lmm_acc)
+
+anova(lmm_core_acc, lmm_acc) 
+
+# Precuneus Glutamate 
+lmm_core_prec <- lmer(moca ~ years_from_baseline * (plasma_ptau217_z + cortical_thickness_adsignature_dickson_z) +
+    m_m_precuneus_z +age_difference + sexe + diagnostic_nick + education + initiale_age + (1 | pscid),data = MRS_long_54, REML = FALSE)
+summary(lmm_core_prec)
+
+lmm_prec <- lmer(moca ~ years_from_baseline * (plasma_ptau217_z + cortical_thickness_adsignature_dickson_z + m_m_precuneus_z) +
+    age_difference + sexe + diagnostic_nick + education + initiale_age + (1 | pscid),data = MRS_long_54, REML = FALSE)
+summary(lmm_prec)
+
+anova(lmm_core_prec, lmm_prec)
+#sink()
 
 
 
 
 
+
+
+############### Table 4 Sensetivity analysis #################
+
+# Arsenii: decliners defined based on slope
+
+# plasma_ptau217 
+model_glu_ptau217 <- glm(decliner_regression ~ plasma_ptau217_z  , data = MRS_prediction, family = "binomial")
+summary(model_glu_ptau217)
+roc_ptau217 <- roc(model_glu_ptau217$y, fitted(model_glu_ptau217))
+auc(roc_ptau217)
+coords(roc_ptau217, "best", ret=c("threshold", "specificity", "sensitivity"), best.method="youden")
+overall_m_sig(model_glu_ptau217)
+
+
+# Precuneus Glutamate
+model_glu_prec <- glm(decliner_regression ~ m_m_precuneus_z , data = MRS_prediction, family = "binomial")
+summary(model_glu_prec)
+roc_glu_prec <- roc(model_glu_prec$y, fitted(model_glu_prec))
+auc(roc_glu_prec)
+coords(roc_glu_prec, "best", ret=c("threshold", "specificity", "sensitivity"), best.method="youden")
+overall_m_sig(model_glu_prec)
+
+# ACC Glutamate
+model_glu_acc <- glm(decliner_regression ~ m_m_acc_z  , data = MRS_prediction, family = "binomial")
+summary(model_glu_acc)
+roc_glu_acc <- roc(model_glu_acc$y, fitted(model_glu_acc))
+auc(roc_glu_acc)
+coords(roc_glu_acc, "best", ret=c("threshold", "specificity", "sensitivity"), best.method="youden")
+overall_m_sig(model_glu_acc)
+
+
+# Cortical Thickness
+model_struc_thick <- glm(decliner_regression ~ cortical_thickness_adsignature_dickson_z  , data = MRS_prediction, family = "binomial")
+summary(model_struc_thick)
+roc_struc_thick <- roc(model_struc_thick$y, fitted(model_struc_thick))
+auc(roc_struc_thick)
+coords(roc_struc_thick, "best", ret=c("threshold", "specificity", "sensitivity"), best.method="youden")
+overall_m_sig(model_struc_thick)
+
+# Hippocampal Activation
+model_func_hip <- glm(decliner_regression ~ arsenii_hippocampus_avg_act  , data = MRS_prediction, family = "binomial")
+summary(model_func_hip)
+roc_func_hip <- roc(model_func_hip$y, fitted(model_func_hip))
+auc(roc_func_hip)
+coords(roc_func_hip, "best", ret=c("threshold", "specificity", "sensitivity"), best.method="youden")
+overall_m_sig(model_func_hip)
+
+
+# Hippocampal Volume
+#model_struc_hip <- glm(decliner_regression ~ hipp_mean_z  , data = MRS_prediction, family = "binomial")
+#summary(model_struc_hip)
+#roc_struc_hip <- roc(model_struc_hip$y, fitted(model_struc_hip))
+#auc(roc_struc_hip)
+#coords(roc_struc_hip, "best", ret=c("threshold", "specificity", "sensitivity"), best.method="youden")
+#overall_m_sig(model_struc_hip)
+
+# Superior Parietal Activation
+#model_func_par <- glm(decliner_regression ~ activation_parietal_sup_l_z , data = MRS_prediction, family = "binomial")
+#summary(model_func_par)
+#roc_func_par <- roc(model_func_par$y, fitted(model_func_par))
+#auc(roc_func_par)
+#coords(roc_func_par, "best", ret=c("threshold", "specificity", "sensitivity"), best.method="youden")
+#overall_m_sig(model_func_par)
+
+
+# Arsenii multimodal.  ACC Glutamate + Plasma p-Tau217 + cortical thickenss 
+model_nocov_step_sig <- glm(decliner_regression ~ plasma_ptau217_z  + cortical_thickness_adsignature_dickson_z + m_m_acc_z
+                            , data = MRS_prediction, family = "binomial")
+summary(model_nocov_step_sig)
+
+roc_model_nocov_step_sig <- roc(model_nocov_step_sig$y, fitted(model_nocov_step_sig))
+auc(roc_model_nocov_step_sig)
+coords(roc_model_nocov_step_sig, "best", ret=c("threshold", "specificity", "sensitivity"), best.method="youden")
+overall_m_sig(model_nocov_step_sig)
 
 
 
@@ -130,74 +235,155 @@ run_loocv <- function(formula_str, data, model_name) {
   ))
 }
 
+
+
+
+
+
+
 # ==============================================================================
-# 2. Define Your Exact Models
+# Sensitivity Analysis (Objective 3): Interval-Censored Survival Analysis
 # ==============================================================================
-models_to_test <- list(
-  # --- Unimodal Models ---
-  c("decliner_regression ~ plasma_ptau217_z", 
-    "Unimodal: Plasma p-Tau217"),
-  c("decliner_regression ~ m_m_precuneus_z", 
-    "Unimodal: Precuneus Glutamate"),
-  c("decliner_regression ~ m_m_acc_z", 
-    "Unimodal: ACC Glutamate"),
-  c("decliner_regression ~ cortical_thickness_adsignature_dickson_z", 
-    "Unimodal: Cortical Thickness"),
-  c("decliner_regression ~ arsenii_hippocampus_avg_act", 
-    "Unimodal: Hippocampal Activation"),
+library(survival)
+library(icenReg)
+
+#sink("Supp_Interval_Censoring.txt")
+
+# ------------------------------------------------------------------------------
+# 1. Construct [left_time, right_time] Intervals from Longitudinal Visits
+# ------------------------------------------------------------------------------
+# Decliners:     [last visit strictly before decline, first declined visit]
+# Non-decliners: [last observed visit, Inf)
+make_intervals <- function(df_wide, df_long, tol = 0.05) {
+  df_wide$left_time  <- NA_real_
+  df_wide$right_time <- NA_real_
   
-  # --- Multimodal Model ---
-  c("decliner_regression ~ plasma_ptau217_z + m_m_acc_z + cortical_thickness_adsignature_dickson_z", 
-    "Multimodal: ACC Glu + p-Tau217 + Cortical Thickness")
+  for (i in seq_len(nrow(df_wide))) {
+    id     <- df_wide$pscid[i]
+    visits <- sort(unique(df_long$years_from_baseline[df_long$pscid == id]))
+    
+    if (df_wide$sustained_decliner[i] == 1) {
+      r_t    <- df_wide$surv_time[i]
+      prev_v <- visits[visits < (r_t - tol)]
+      df_wide$left_time[i]  <- if (length(prev_v) > 0) max(prev_v) else 0
+      df_wide$right_time[i] <- r_t
+    } else {
+      df_wide$left_time[i]  <- df_wide$surv_time[i]
+      df_wide$right_time[i] <- Inf
+    }
+  }
+  
+  # survreg() requires NA for left = 0 (left-censored) and right = Inf (right-censored)
+  df_wide$left_sr  <- ifelse(df_wide$left_time == 0, NA, df_wide$left_time)
+  df_wide$right_sr <- ifelse(is.infinite(df_wide$right_time), NA, df_wide$right_time)
+  df_wide
+}
+
+MRS_full_ic <- make_intervals(MRS_prediction, MRS_prediction_long)
+MRS_surv_ic <- make_intervals(MRS_surv_step, MRS_prediction_long)
+
+# ------------------------------------------------------------------------------
+# 2. Parametric Weibull Interval-Censored Models & Incremental LRTs (N = 54)
+# ------------------------------------------------------------------------------
+wb_null <- survreg(
+  Surv(left_sr, right_sr, type = "interval2") ~
+    plasma_ptau217_z + cortical_thickness_adsignature_dickson_z,
+  data = MRS_surv_ic, dist = "weibull"
+)
+wb_acc  <- update(wb_null, . ~ . + m_m_acc_z)
+wb_prec <- update(wb_null, . ~ . + m_m_precuneus_z)
+
+# Incremental LRTs (Core vs. Core + ACC; Core vs. Core + Precuneus)
+cat("\n--- Weibull Incremental LRT: Core + ACC ---\n")
+print(anova(wb_null, wb_acc))
+
+cat("\n--- Weibull Incremental LRT: Core + Precuneus ---\n")
+print(anova(wb_null, wb_prec))
+
+# Extract PH-scale Hazard Ratios (HR = exp(-beta / scale))
+extract_wb_hr <- function(fit) {
+  data.frame(
+    Predictor    = names(coef(fit))[-1],
+    Hazard_Ratio = exp(-coef(fit)[-1] / fit$scale),
+    row.names    = NULL
+  )
+}
+
+cat("\n--- Weibull PH-Scale Hazard Ratios: Core + ACC ---\n")
+print(extract_wb_hr(wb_acc))
+
+cat("\n--- Weibull PH-Scale Hazard Ratios: Core + Precuneus ---\n")
+print(extract_wb_hr(wb_prec))
+
+# ------------------------------------------------------------------------------
+# 3. Nonparametric Turnbull Interval-Censored Medians (Tertiles)
+# ------------------------------------------------------------------------------
+ic_median <- function(np_list) {
+  curves <- np_list$scurves
+  do.call(rbind, lapply(names(curves), function(grp) {
+    ints <- curves[[grp]]$Tbull_ints
+    surv <- curves[[grp]]$S_curves$baseline
+    if (length(surv) == nrow(ints) + 1) surv <- surv[-1]
+    
+    idx <- which(surv <= 0.5)
+    if (length(idx) == 0 || is.infinite(ints[idx[1], 2])) {
+      lower_bound <- if (length(idx) > 0) ints[idx[1], 1] else max(ints[, 1])
+      data.frame(Group = grp, Median_Lower = lower_bound, Median_Upper = Inf, Status = "Not reached")
+    } else {
+      k <- idx[1]
+      data.frame(Group = grp, Median_Lower = ints[k, 1], Median_Upper = ints[k, 2], Status = "Reached")
+    }
+  }))
+}
+
+np_acc <- ic_np(
+  cbind(left_time, right_time) ~ acc_tertile,
+  data = na.omit(MRS_full_ic[, c("left_time", "right_time", "acc_tertile")])
+)
+np_prec <- ic_np(
+  cbind(left_time, right_time) ~ prec_tertile,
+  data = na.omit(MRS_full_ic[, c("left_time", "right_time", "prec_tertile")])
+)
+np_multi <- ic_np(
+  cbind(left_time, right_time) ~ risk_tertile,
+  data = na.omit(MRS_surv_ic[, c("left_time", "right_time", "risk_tertile")])
 )
 
-# ==============================================================================
-# 3. Run Validation and Display Summary Table
-# ==============================================================================
-loocv_results <- do.call(rbind, lapply(models_to_test, function(m) {
-  run_loocv(formula_str = m[1], data = MRS_prediction, model_name = m[2])
-}))
+cat("\n--- Turnbull Interval-Censored Medians: ACC Tertiles ---\n")
+print(ic_median(np_acc))
 
-print(loocv_results, row.names = FALSE)
+cat("\n--- Turnbull Interval-Censored Medians: Precuneus Tertiles ---\n")
+print(ic_median(np_prec))
+
+cat("\n--- Turnbull Interval-Censored Medians: Multimodal Risk Tertiles (N = 54) ---\n")
+print(ic_median(np_multi))
+
+# ------------------------------------------------------------------------------
+# 4. Semiparametric Interval-Censored PH Models (N = 54, Bootstrap SEs)
+# ------------------------------------------------------------------------------
+set.seed(1)
+ic_acc <- ic_sp(
+  cbind(left_time, right_time) ~
+    plasma_ptau217_z + cortical_thickness_adsignature_dickson_z + m_m_acc_z,
+  data = MRS_surv_ic, model = "ph", bs_samples = 1000
+)
+cat("\n--- Semiparametric Interval-Censored PH: Core + ACC ---\n")
+print(summary(ic_acc))
+
+set.seed(1)
+ic_prec <- ic_sp(
+  cbind(left_time, right_time) ~
+    plasma_ptau217_z + cortical_thickness_adsignature_dickson_z + m_m_precuneus_z,
+  data = MRS_surv_ic, model = "ph", bs_samples = 1000
+)
+cat("\n--- Semiparametric Interval-Censored PH: Core + Precuneus ---\n")
+print(summary(ic_prec))
+
+#sink()
 
 
 
 
-
-
-
-### Assumptions ####
-library(gam)
-install.packages("gam")
-# 1. Plasma p-tau217
-gam_ptau217 <- gam(decliner_regression ~ s(plasma_ptau217_z), 
-                   data = MRS_prediction, 
-                   family = "binomial")
-summary(gam_ptau217)
-
-# 2. Precuneus Glutamate
-gam_prec <- gam(decliner_regression ~ s(m_m_precuneus_z), 
-                data = MRS_prediction, 
-                family = "binomial")
-summary(gam_prec)
-
-# 3. ACC Glutamate
-gam_acc <- gam(decliner_regression ~ s(m_m_acc_z), 
-               data = MRS_prediction, 
-               family = "binomial")
-summary(gam_acc)
-
-# 4. Cortical Thickness (AD-Signature)
-gam_thick <- gam(decliner_regression ~ s(cortical_thickness_adsignature_dickson_z), 
-                 data = MRS_prediction, 
-                 family = "binomial")
-summary(gam_thick)
-
-# 5. Hippocampal Activation
-gam_hip <- gam(decliner_regression ~ s(arsenii_hippocampus_avg_act), 
-               data = MRS_prediction, 
-               family = "binomial")
-summary(gam_hip)
 
 
 

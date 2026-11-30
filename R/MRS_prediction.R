@@ -35,7 +35,7 @@ table(MRS_prediction$diagnostic_nick)
 
 # Creer Hipp mean
 MRS_prediction$hipp_mean <- (MRS_prediction$hip_l_nor_icv + MRS_prediction$righ_hip_vol)/2
-#MRS_prediction$hipp_mean_act <- (MRS_prediction$activation_hippocampus_l + MRS_prediction$activation_hippocampus_r)/2
+MRS_prediction$hipp_mean_act <- (MRS_prediction$activation_hippocampus_l + MRS_prediction$activation_hippocampus_r)/2
 
 #  Calculate the temporal gap/age difference between visits
 MRS_prediction$age_difference <- abs(MRS_prediction$age_tau - MRS_prediction$initiale_age)
@@ -65,12 +65,12 @@ MRS_prediction$cortical_thickness_adsignature_dickson <- winsorize_iqr(MRS_predi
 MRS_prediction$hipp_mean <- winsorize_iqr(MRS_prediction$hipp_mean, 1.5)
 
 ## fMRI Activation Variables
+MRS_prediction$hipp_mean_act <- winsorize_iqr(MRS_prediction$hipp_mean_act, 1.5)
+MRS_prediction$activation_parietal_sup_l <- winsorize_iqr(MRS_prediction$activation_parietal_sup_l, 1.5)
 #MRS_prediction$activation_hippocampus_l <- winsorize_iqr(MRS_prediction$activation_hippocampus_l, 1.5)
-#MRS_prediction$hipp_mean_act <- winsorize_iqr(MRS_prediction$hipp_mean_act, 1.5)
-MRS_prediction$arsenii_hippocampus_avg_act <- winsorize_iqr(MRS_prediction$arsenii_hippocampus_avg_act, 1.5)
-#MRS_prediction$activation_parietal_sup_l <- winsorize_iqr(MRS_prediction$activation_parietal_sup_l, 1.5)
-MRS_prediction$arsenii_parietal_sup_l_act <- winsorize_iqr(MRS_prediction$arsenii_parietal_sup_l_act, 1.5)
-MRS_prediction$activation_temporal_inf_r <- winsorize_iqr(MRS_prediction$activation_temporal_inf_r, 1.5)
+#MRS_prediction$arsenii_hippocampus_avg_act <- winsorize_iqr(MRS_prediction$arsenii_hippocampus_avg_act, 1.5)
+#MRS_prediction$arsenii_parietal_sup_l_act <- winsorize_iqr(MRS_prediction$arsenii_parietal_sup_l_act, 1.5)
+#MRS_prediction$activation_temporal_inf_r <- winsorize_iqr(MRS_prediction$activation_temporal_inf_r, 1.5)
 
 
 
@@ -84,7 +84,7 @@ MRS_prediction$activation_temporal_inf_r <- winsorize_iqr(MRS_prediction$activat
 
 #jmv::descriptives(data = MRS_prediction, vars = vars(slope_regression_yearly, m_m_precuneus, m_m_acc, plasma_ptau217,
 #                                                     cortical_thickness_adsignature_dickson, 
-#                                                     hipp_mean,arsenii_hippocampus_avg_act, arsenii_parietal_sup_l_act),
+#                                                     hipp_mean,hipp_mean_act, activation_parietal_sup_l),
 #                  , splitBy =  sustained_decliner , sd = TRUE, iqr = TRUE, skew = TRUE, kurt = TRUE)
 
 
@@ -97,10 +97,10 @@ MRS_prediction$m_m_acc_z <- as.numeric(scale(MRS_prediction$m_m_acc))
 MRS_prediction$plasma_ptau217_z <- as.numeric(scale(MRS_prediction$plasma_ptau217))
 MRS_prediction$cortical_thickness_adsignature_dickson_z <- as.numeric(scale(MRS_prediction$cortical_thickness_adsignature_dickson))
 MRS_prediction$hipp_mean_z <- as.numeric(scale(MRS_prediction$hipp_mean))
-#MRS_prediction$activation_hippocampus_l_z <- scale(MRS_prediction$activation_hippocampus_l)
-MRS_prediction$arsenii_hippocampus_avg_act_z <- as.numeric(scale(MRS_prediction$arsenii_hippocampus_avg_act))
-MRS_prediction$arsenii_parietal_sup_l_act_z <- as.numeric(scale(MRS_prediction$arsenii_parietal_sup_l_act))
-
+MRS_prediction$hipp_mean_act_z <- scale(MRS_prediction$hipp_mean_act)
+MRS_prediction$activation_parietal_sup_l_z <- as.numeric(scale(MRS_prediction$activation_parietal_sup_l))
+#MRS_prediction$arsenii_hippocampus_avg_act_z <- as.numeric(scale(MRS_prediction$arsenii_hippocampus_avg_act))
+#MRS_prediction$arsenii_parietal_sup_l_act_z <- as.numeric(scale(MRS_prediction$arsenii_parietal_sup_l_act))
 
 ## Long format 
 #X2026_06_16_MRS_prediction_long <- read_excel("C:/Users/okkam/Desktop/labo/article 2/Longitudinal_Multimodal_Data_CIMAQ/article_prediction/2026-06-16_MRS_prediction_long.xlsx")
@@ -123,9 +123,8 @@ MRS_prediction_long$m_m_acc_z <- as.numeric(MRS_prediction_long$m_m_acc_z)
 MRS_prediction_long$plasma_ptau217_z <- as.numeric(MRS_prediction_long$plasma_ptau217_z)
 MRS_prediction_long$cortical_thickness_adsignature_dickson_z <- as.numeric(MRS_prediction_long$cortical_thickness_adsignature_dickson_z)
 MRS_prediction_long$hipp_mean_z <- as.numeric(MRS_prediction_long$hipp_mean_z)
-MRS_prediction_long$arsenii_hippocampus_avg_act_z <- as.numeric(MRS_prediction_long$arsenii_hippocampus_avg_act_z)
-MRS_prediction_long$arsenii_parietal_sup_l_act_z <- as.numeric(MRS_prediction_long$arsenii_parietal_sup_l_act_z)
-
+MRS_prediction_long$hipp_mean_act_z <- as.numeric(MRS_prediction_long$hipp_mean_act_z)
+MRS_prediction_long$activation_parietal_sup_l <- as.numeric(MRS_prediction_long$activation_parietal_sup_l_z)
 
 lapply(MRS_prediction_long,class)
 names(MRS_prediction_long)
@@ -290,6 +289,8 @@ mixed_model_precuneus <- lmer(moca ~  m_m_precuneus_z * years_from_baseline + se
   REML = FALSE, data = MRS_prediction_long)
 summary(mixed_model_precuneus)
 
+
+
 #precuneus_slopes <- emtrends(mixed_model_precuneus, specs = ~ m_m_precuneus_z, 
 #                            var = "years_from_baseline", 
 #                            at = list(m_m_precuneus_z = c(-1,0,1)))
@@ -303,12 +304,12 @@ mixed_model_acc <- lmer(moca ~ years_from_baseline * m_m_acc_z + sexe + diagnost
                         REML = FALSE, data = MRS_prediction_long)
 summary(mixed_model_acc)
 
+
 #acc_slopes <- emtrends(mixed_model_acc, specs = ~ m_m_acc_z, 
 #                             var = "years_from_baseline", 
 #                             at = list(m_m_acc_z = c(-1,0,1)))
 #summary(acc_slopes, infer = TRUE)
 #anova(mixed_model_acc)
-
 
 
 
@@ -336,7 +337,8 @@ summary(mixed_model_hipp_mean)
 #summary(hipp_vol_slopes, infer = TRUE)
 #anova(mixed_model_hipp_mean)
 
-
+MRS_prediction_long$hipp_mean_act_z <- as.numeric(MRS_prediction_long$hipp_mean_act_z)
+MRS_prediction_long$activation_parietal_sup_l <- as.numeric(MRS_prediction_long$activation_parietal_sup_l_z)
 
 # Activation 
 # Hipp
@@ -344,7 +346,7 @@ summary(mixed_model_hipp_mean)
 #  data = MRS_prediction_long)
 #summary(mixed_model_hipp_mean_act)
 
-mixed_model_hipp_mean_act <- lmer(moca ~ years_from_baseline * arsenii_hippocampus_avg_act_z + sexe + diagnostic_nick + education + initiale_age + (1 | pscid),  
+mixed_model_hipp_mean_act <- lmer(moca ~ years_from_baseline * hipp_mean_act_z + sexe + diagnostic_nick + education + initiale_age + (1 | pscid),  
                                   REML = FALSE, data = MRS_prediction_long)
 summary(mixed_model_hipp_mean_act)
 
@@ -355,11 +357,9 @@ summary(mixed_model_hipp_mean_act)
 #summary(hipp_act_slopes, infer = TRUE)
 
 
-mixed_model_activation_parietal_l <- lmer(moca ~ years_from_baseline * arsenii_parietal_sup_l_act_z + sexe + diagnostic_nick + education +
+mixed_model_activation_parietal_l <- lmer(moca ~ years_from_baseline * activation_parietal_sup_l + sexe + diagnostic_nick + education +
                                             initiale_age + (1 | pscid),REML = FALSE, data = MRS_prediction_long)
 summary(mixed_model_activation_parietal_l)
-
-
 
 
 
@@ -424,181 +424,33 @@ summary(slopes_thick, infer = TRUE)
 pairs(slopes_thick)
 
 
-# Hippocampal Activation Tertiles
-mod_hip_tert <- lmer(moca ~ years_from_baseline * hipp_act_tert + sexe + diagnostic_nick + 
-                       education + initiale_age + (1 | pscid), data = MRS_prediction_long)
-
-# Slopes & Pairwise Tests
-slopes_hip <- emtrends(mod_hip_tert, ~ hipp_act_tert, var = "years_from_baseline")
-summary(slopes_hip, infer = TRUE)
-pairs(slopes_hip)
-
-
 
 
 ########################################### The Multimodal  Model###############################
-# Syntax Isaora
-#ols_step_backward_p(OLS_mod0,prem=0.1) 
-help(package = olsrr)
-citation("olsrr")
-########### backward stepwise lienar mixed regression ################
+lm_multimodal <- na.omit(MRS_prediction[, c("slope_regression_yearly", "plasma_ptau217_z",
+  "cortical_thickness_adsignature_dickson_z", "m_m_acc_z","m_m_precuneus_z", 
+  "age_difference","sexe", "diagnostic_nick", "education", "initiale_age")])
 
-### Arsenii Backward stepwise ###
+# Core
+lm_core <- lm(slope_regression_yearly ~ plasma_ptau217_z + cortical_thickness_adsignature_dickson_z +
+    age_difference + sexe + diagnostic_nick + education + initiale_age, data = lm_multimodal)
+summary(lm_core)
 
-MRS_step <- na.omit(MRS_prediction[, c("slope_regression_yearly","sustained_decliner",  "m_m_acc_z", 
-                                             "m_m_precuneus_z", "plasma_ptau217_z", 
-                                             "cortical_thickness_adsignature_dickson_z", 
-                                             "arsenii_hippocampus_avg_act", "sexe", 
-                                             "diagnostic_nick", "education", "initiale_age", "age_difference")])
-#  Full multivariable model & backward selection
-full_lm_model <- lm(slope_regression_yearly ~ m_m_acc_z + m_m_precuneus_z + plasma_ptau217_z + 
-                      cortical_thickness_adsignature_dickson_z + arsenii_hippocampus_avg_act + 
-                      sexe + diagnostic_nick + education + initiale_age + age_difference, 
-                    data = MRS_step)
-step_result <- ols_step_backward_p(full_lm_model, p_val = 0.25, details = TRUE)
-# Output
-print(step_result)
-summary(step_result$model)
-
-# With AIC
-#step_aic_result <- ols_step_backward_aic(full_lm_model, details = TRUE)
-#print(step_aic_result)
-#summary(step_aic_result)
-
-
-############### Habib theory driven ###########
-names(MRS_prediction_long)
-MRS_core_long <- na.omit(MRS_prediction_long[, c("pscid", "moca", "years_from_baseline", "m_m_acc_z", 
-                                                 "m_m_precuneus_z", "plasma_ptau217_z", 
-                                                 "cortical_thickness_adsignature_dickson_z", 
-                                                 "arsenii_hippocampus_avg_act", "sexe", 
-                                                 "diagnostic_nick", "education", "initiale_age", "age_difference")])
-# Step 1: null model 
-base_model <- lmer(
-  moca ~ years_from_baseline * (plasma_ptau217_z + cortical_thickness_adsignature_dickson_z) + 
-    age_difference + sexe + diagnostic_nick + education + initiale_age + 
-    (1 | pscid),data = MRS_core_long, REML = FALSE)
-summary(base_model)
-
-
-# Step 2a ACC Glutamate Addition
-base_model_acc <- lmer(
-  moca ~ years_from_baseline * (plasma_ptau217_z + cortical_thickness_adsignature_dickson_z + m_m_acc_z) + 
-    age_difference + sexe + diagnostic_nick + education + initiale_age + 
-    (1 | pscid),data = MRS_core_long, REML = FALSE)
-summary(base_model_acc)
-anova(base_model, base_model_acc)
-
-
-# Step 2b Precuneus Glutamate Addition 
-base_model_prec <- lmer(
-  moca ~ years_from_baseline * (plasma_ptau217_z + cortical_thickness_adsignature_dickson_z + m_m_precuneus_z) + 
-    age_difference + sexe + diagnostic_nick + education + initiale_age + 
-    (1 | pscid),data = MRS_core_long, REML = FALSE)
-summary(base_model_prec)
-anova(base_model, base_model_prec)
-
-
-# Step 2c Hippocampal fMRI Activation Addition
-base_model_act <- lmer(moca ~ years_from_baseline * (plasma_ptau217_z + cortical_thickness_adsignature_dickson_z + arsenii_hippocampus_avg_act) + 
-    age_difference + sexe + diagnostic_nick + education + initiale_age + 
-    (1 | pscid),data = MRS_core_long, REML = FALSE)
-summary(base_model_act)
-anova(base_model, base_model_act)
-
-
-
-#sink()
-
-
-# Subset longitudinal MoCA data to the exact N = 54 Core + Glutamate sample
-MRS_core_long_54 <- subset(MRS_prediction_long, pscid %in% MRS_core_glu$pscid)
-length(unique(MRS_core_long_54$pscid)) # Should be 54
-
-# 1. Core LMM (p-tau217 + Cortical Thickness + parsimonious covariates)
-lmm_54_core <- lmer(
-  moca ~ years_from_baseline * (plasma_ptau217_z + cortical_thickness_adsignature_dickson_z) +
-    age_difference + sexe + initiale_age + (1 | pscid),
-  data = MRS_core_long_54, REML = FALSE
-)
-
-# 2. Core + ACC Glutamate LMM
-lmm_54_acc <- update(lmm_54_core, . ~ . + years_from_baseline * m_m_acc_z)
-
-# 3. Core + Precuneus Glutamate LMM
-lmm_54_prec <- update(lmm_54_core, . ~ . + years_from_baseline * m_m_precuneus_z)
-
-summary(lmm_54_acc)
-anova(lmm_54_core, lmm_54_acc)
-anova(lmm_54_core, lmm_54_prec)
-
-
-# 1. Exact N = 48 sample matching your LMMs above (using _z for fMRI)
-MRS_core_48 <- na.omit(MRS_prediction[, c(
-  "pscid", "slope_regression_yearly", "m_m_acc_z", "m_m_precuneus_z",
-  "plasma_ptau217_z", "cortical_thickness_adsignature_dickson_z",
-  "arsenii_hippocampus_avg_act_z", "sexe", "diagnostic_nick",
-  "education", "initiale_age", "age_difference"
-)])
-nrow(MRS_core_48)
-
-# --- A. Full covariates (exact match to your LMM covariates) ---
-lm_core      <- lm(slope_regression_yearly ~ plasma_ptau217_z + cortical_thickness_adsignature_dickson_z +
-                     age_difference + sexe + diagnostic_nick + education + initiale_age, data = MRS_core_48)
-lm_core_acc  <- update(lm_core, . ~ . + m_m_acc_z)
-lm_core_prec <- update(lm_core, . ~ . + m_m_precuneus_z)
-lm_core_act  <- update(lm_core, . ~ . + arsenii_hippocampus_avg_act_z)
-
+# + GLut
+lm_core_acc <- lm(slope_regression_yearly ~ m_m_acc_z + plasma_ptau217_z + cortical_thickness_adsignature_dickson_z +
+                age_difference + sexe + diagnostic_nick + education + initiale_age, data = lm_multimodal)
 summary(lm_core_acc)
+
+lm_core_precuneus <- lm(slope_regression_yearly ~ m_m_precuneus_z + plasma_ptau217_z + cortical_thickness_adsignature_dickson_z +
+                    age_difference + sexe + diagnostic_nick + education + initiale_age, data = lm_multimodal)
+summary(lm_core_precuneus)
+
 anova(lm_core, lm_core_acc)
-anova(lm_core, lm_core_prec)
-anova(lm_core, lm_core_act)
-
-# --- B. Habib's parsimonious covariates (Age + Sex + Age gap only) ---
-lm_min      <- lm(slope_regression_yearly ~ plasma_ptau217_z + cortical_thickness_adsignature_dickson_z +
-                    age_difference + sexe + initiale_age, data = MRS_core_48)
-lm_min_acc  <- update(lm_min, . ~ . + m_m_acc_z)
-lm_min_prec <- update(lm_min, . ~ . + m_m_precuneus_z)
-
-summary(lm_min_acc)
-anova(lm_min, lm_min_acc)
-anova(lm_min, lm_min_prec)
-
-# --- C. Recover the ~6 participants dropped by fMRI (Core + Glutamate only) ---
-MRS_core_glu <- na.omit(MRS_prediction[, c(
-  "pscid", "slope_regression_yearly", "m_m_acc_z", "m_m_precuneus_z",
-  "plasma_ptau217_z", "cortical_thickness_adsignature_dickson_z",
-  "sexe", "diagnostic_nick", "education", "initiale_age", "age_difference"
-)])
-nrow(MRS_core_glu)
-
-lm_glu_min     <- lm(slope_regression_yearly ~ plasma_ptau217_z + cortical_thickness_adsignature_dickson_z +
-                       age_difference + sexe + initiale_age, data = MRS_core_glu)
-lm_glu_min_acc <- update(lm_glu_min, . ~ . + m_m_acc_z)
-summary(lm_glu_min_acc)
-anova(lm_glu_min, lm_glu_min_acc)
+anova(lm_core, lm_core_precuneus)
 
 
-# Subset longitudinal MoCA data to the exact N = 54 Core + Glutamate sample
-MRS_core_long_54 <- subset(MRS_prediction_long, pscid %in% MRS_core_glu$pscid)
-length(unique(MRS_core_long_54$pscid)) # Confirm 54
 
-# 1. Core LMM (p-tau217 + Cortical Thickness + parsimonious covariates)
-lmm_54_core <- lmer(
-  moca ~ years_from_baseline * (plasma_ptau217_z + cortical_thickness_adsignature_dickson_z) +
-    age_difference + sexe + initiale_age + (1 | pscid),
-  data = MRS_core_long_54, REML = FALSE
-)
 
-# 2. Core + ACC Glutamate LMM
-lmm_54_acc <- update(lmm_54_core, . ~ . + years_from_baseline * m_m_acc_z)
-
-# 3. Core + Precuneus Glutamate LMM
-lmm_54_prec <- update(lmm_54_core, . ~ . + years_from_baseline * m_m_precuneus_z)
-
-summary(lmm_54_acc)
-anova(lmm_54_core, lmm_54_acc)
-anova(lmm_54_core, lmm_54_prec)
 ################# Objective 2.  Logistic regression ######################
 names(MRS_prediction)
 ## Overal model sig
@@ -611,74 +463,8 @@ overall_m_sig <- function(model) {
 
 
 #sink("Table 3.txt")
-
-
-# Arsenii: decliners defined based on slope
-
-# plasma_ptau217 
-model_glu_ptau217 <- glm(decliner_regression ~ plasma_ptau217_z  , data = MRS_prediction, family = "binomial")
-summary(model_glu_ptau217)
-roc_ptau217 <- roc(model_glu_ptau217$y, fitted(model_glu_ptau217))
-auc(roc_ptau217)
-coords(roc_ptau217, "best", ret=c("threshold", "specificity", "sensitivity"), best.method="youden")
-overall_m_sig(model_glu_ptau217)
-
-
-# Precuneus Glutamate
-model_glu_prec <- glm(decliner_regression ~ m_m_precuneus_z , data = MRS_prediction, family = "binomial")
-summary(model_glu_prec)
-roc_glu_prec <- roc(model_glu_prec$y, fitted(model_glu_prec))
-auc(roc_glu_prec)
-coords(roc_glu_prec, "best", ret=c("threshold", "specificity", "sensitivity"), best.method="youden")
-overall_m_sig(model_glu_prec)
-
-# ACC Glutamate
-model_glu_acc <- glm(decliner_regression ~ m_m_acc_z  , data = MRS_prediction, family = "binomial")
-summary(model_glu_acc)
-roc_glu_acc <- roc(model_glu_acc$y, fitted(model_glu_acc))
-auc(roc_glu_acc)
-coords(roc_glu_acc, "best", ret=c("threshold", "specificity", "sensitivity"), best.method="youden")
-overall_m_sig(model_glu_acc)
-
-
-# Cortical Thickness
-model_struc_thick <- glm(decliner_regression ~ cortical_thickness_adsignature_dickson_z  , data = MRS_prediction, family = "binomial")
-summary(model_struc_thick)
-roc_struc_thick <- roc(model_struc_thick$y, fitted(model_struc_thick))
-auc(roc_struc_thick)
-coords(roc_struc_thick, "best", ret=c("threshold", "specificity", "sensitivity"), best.method="youden")
-overall_m_sig(model_struc_thick)
-
-# Hippocampal Activation
-model_func_hip <- glm(decliner_regression ~ arsenii_hippocampus_avg_act  , data = MRS_prediction, family = "binomial")
-summary(model_func_hip)
-roc_func_hip <- roc(model_func_hip$y, fitted(model_func_hip))
-auc(roc_func_hip)
-coords(roc_func_hip, "best", ret=c("threshold", "specificity", "sensitivity"), best.method="youden")
-overall_m_sig(model_func_hip)
-
-
-# Hippocampal Volume
-#model_struc_hip <- glm(decliner_regression ~ hipp_mean_z  , data = MRS_prediction, family = "binomial")
-#summary(model_struc_hip)
-#roc_struc_hip <- roc(model_struc_hip$y, fitted(model_struc_hip))
-#auc(roc_struc_hip)
-#coords(roc_struc_hip, "best", ret=c("threshold", "specificity", "sensitivity"), best.method="youden")
-#overall_m_sig(model_struc_hip)
-
-# Superior Parietal Activation
-#model_func_par <- glm(decliner_regression ~ activation_parietal_sup_l_z , data = MRS_prediction, family = "binomial")
-#summary(model_func_par)
-#roc_func_par <- roc(model_func_par$y, fitted(model_func_par))
-#auc(roc_func_par)
-#coords(roc_func_par, "best", ret=c("threshold", "specificity", "sensitivity"), best.method="youden")
-#overall_m_sig(model_func_par)
-
-
-
-
-names(MRS_prediction)
 # Habib: decliners defined based on flipping to delciner and staying decliner
+names(MRS_prediction)
 
 
 # plasma_ptau217 
@@ -725,117 +511,80 @@ coords(roc_struc_thick, "best", ret=c("threshold", "specificity", "sensitivity")
 
 
 # Hippocampal Activation
-model_func_hip <- glm(sustained_decliner ~ arsenii_hippocampus_avg_act  , data = MRS_prediction, family = "binomial")
-summary(model_func_hip)
-overall_m_sig(model_func_hip)
+#model_func_hip <- glm(sustained_decliner ~ hipp_mean_act_z  , data = MRS_prediction, family = "binomial")
+#summary(model_func_hip)
+#overall_m_sig(model_func_hip)
 
-roc_func_hip <- roc(model_func_hip$y, fitted(model_func_hip))
-auc(roc_func_hip)
+#roc_func_hip <- roc(model_func_hip$y, fitted(model_func_hip))
+#auc(roc_func_hip)
 
-coords(roc_func_hip, "best", ret=c("threshold", "specificity", "sensitivity"), best.method="youden")
+#coords(roc_func_hip, "best", ret=c("threshold", "specificity", "sensitivity"), best.method="youden")
 
 
 
 
 ############ Multimodal model ############
-
-# Arsenii multimodal.  ACC Glutamate + Plasma p-Tau217 + cortical thickenss 
-model_nocov_step_sig <- glm(decliner_regression ~ plasma_ptau217_z  + cortical_thickness_adsignature_dickson_z + m_m_acc_z
-                           , data = MRS_prediction, family = "binomial")
-summary(model_nocov_step_sig)
-
-roc_model_nocov_step_sig <- roc(model_nocov_step_sig$y, fitted(model_nocov_step_sig))
-auc(roc_model_nocov_step_sig)
-coords(roc_model_nocov_step_sig, "best", ret=c("threshold", "specificity", "sensitivity"), best.method="youden")
-overall_m_sig(model_nocov_step_sig)
-
-
-
-
-
+set.seed(1)
+MRS_step <- na.omit(MRS_prediction[, c("sustained_decliner", "plasma_ptau217_z", "age_difference",
+  "cortical_thickness_adsignature_dickson_z", "m_m_acc_z", "m_m_precuneus_z")])
 # Habib multimodal. 
-# Step 1. Null  model
-model_glm_null <- glm(sustained_decliner ~ plasma_ptau217_z + cortical_thickness_adsignature_dickson_z,
-                          data = MRS_step, family = "binomial")
+# 1. Core (p-tau217 + Cortical Thickness)
+model_glm_null <- glm(
+  sustained_decliner ~ plasma_ptau217_z + cortical_thickness_adsignature_dickson_z,
+  data = MRS_step, family = "binomial"
+)
 summary(model_glm_null)
+exp(cbind(OR = coef(model_glm_null), suppressMessages(confint(model_glm_null))))
 overall_m_sig(model_glm_null)
 
-roc_null <- roc(model_glm_null$y, fitted(model_glm_null))
+roc_null <- roc(model_glm_null$y, fitted(model_glm_null), quiet = TRUE)
 auc(roc_null)
+ci.auc(roc_null, method = "bootstrap", boot.n = 5000)
+best_null <- coords(roc_null, "best", ret = c("threshold", "specificity", "sensitivity"), best.method = "youden")
+print(best_null)
+ci.coords(roc_null, x = best_null$threshold[1], ret = c("sensitivity", "specificity"),
+          method = "bootstrap", boot.n = 5000)
 
-ci_roc_null  <- ci.auc(roc_null, method = "bootstrap", boot.n = 1000)
-print(ci_roc_null)
-
-coords(roc_null, "best", ret=c("threshold", "specificity", "sensitivity"), best.method="youden")
-ci.coords(roc_null, x = 0.1916574, ret = c("sensitivity", "specificity"), 
-          method = "bootstrap", boot.n = 1000)
-
-
-# Step 2a. Null + ACC 
-model_glm_null_acc <- glm(sustained_decliner ~ plasma_ptau217_z + cortical_thickness_adsignature_dickson_z + m_m_acc_z,
-                          data = MRS_step, family = "binomial")
+# 2. Core + ACC Glutamate
+model_glm_null_acc <- glm(
+  sustained_decliner ~ plasma_ptau217_z + cortical_thickness_adsignature_dickson_z + m_m_acc_z,
+  data = MRS_step, family = "binomial"
+)
 summary(model_glm_null_acc)
+exp(cbind(OR = coef(model_glm_null_acc), suppressMessages(confint(model_glm_null_acc))))
 overall_m_sig(model_glm_null_acc)
-
-roc_null_acc <- roc(model_glm_null_acc$y, fitted(model_glm_null_acc))
-auc(roc_null_acc)
-
-ci_roc_null_acc  <- ci.auc(roc_null_acc, method = "bootstrap", boot.n = 1000)
-print(ci_roc_null_acc)
-
 anova(model_glm_null, model_glm_null_acc, test = "Chisq")
-roc.test(roc_null, roc_null_acc, method = "bootstrap", paired = TRUE, boot.n = 1000)
 
-coords(roc_null_acc, "best", ret=c("threshold", "specificity", "sensitivity"), best.method="youden")
-ci.coords(roc_null_acc, x = 0.5374003, ret = c("sensitivity", "specificity"), 
-          method = "bootstrap", boot.n = 1000)
+roc_null_acc <- roc(model_glm_null_acc$y, fitted(model_glm_null_acc), quiet = TRUE)
+auc(roc_null_acc)
+ci.auc(roc_null_acc, method = "bootstrap", boot.n = 5000)
+best_acc <- coords(roc_null_acc, "best", ret = c("threshold", "specificity", "sensitivity"), best.method = "youden")
+print(best_acc)
+ci.coords(roc_null_acc, x = best_acc$threshold[1], ret = c("sensitivity", "specificity"),
+          method = "bootstrap", boot.n = 5000)
 
-
-
-# Step 2b. Null +  precuneus 
-model_glm_null_prec <- glm(sustained_decliner ~ plasma_ptau217_z + cortical_thickness_adsignature_dickson_z + m_m_precuneus_z,
-  data = MRS_step, family = "binomial")
+# 3. Core + Precuneus Glutamate
+model_glm_null_prec <- glm(
+  sustained_decliner ~ plasma_ptau217_z + cortical_thickness_adsignature_dickson_z + m_m_precuneus_z,
+  data = MRS_step, family = "binomial"
+)
 summary(model_glm_null_prec)
+exp(cbind(OR = coef(model_glm_null_prec), suppressMessages(confint(model_glm_null_prec))))
 overall_m_sig(model_glm_null_prec)
-
-roc_null_prec <- roc(model_glm_null_prec$y, fitted(model_glm_null_prec))
-auc(roc_null_prec)
-
-
-ci_roc_null_prec  <- ci.auc(roc_null_prec, method = "bootstrap", boot.n = 1000)
-print(ci_roc_null_prec)
-
 anova(model_glm_null, model_glm_null_prec, test = "Chisq")
-roc.test(roc_null, roc_null_prec, method = "bootstrap", paired = TRUE, boot.n = 1000)
+
+roc_null_prec <- roc(model_glm_null_prec$y, fitted(model_glm_null_prec), quiet = TRUE)
+auc(roc_null_prec)
+ci.auc(roc_null_prec, method = "bootstrap", boot.n = 5000)
+best_prec <- coords(roc_null_prec, "best", ret = c("threshold", "specificity", "sensitivity"), best.method = "youden")
+print(best_prec)
+ci.coords(roc_null_prec, x = best_prec$threshold[1], ret = c("sensitivity", "specificity"),
+          method = "bootstrap", boot.n = 5000)
 
 
-coords(roc_null_prec, "best", ret=c("threshold", "specificity", "sensitivity"), best.method="youden")
-ci.coords(roc_null_prec, x = 0.235148, ret = c("sensitivity", "specificity"), 
-          method = "bootstrap", boot.n = 1000)
-
-
-# Step 2c. Null +  activation hipp 
-model_glm_null_act <- glm(sustained_decliner ~ plasma_ptau217_z + cortical_thickness_adsignature_dickson_z + arsenii_hippocampus_avg_act,
-                     data = MRS_step, family = "binomial")
-summary(model_glm_null_act)
-overall_m_sig(model_glm_null_act)
-
-roc_null_act <- roc(model_glm_null_act$y, fitted(model_glm_null_act))
-auc(roc_null_act)
-
-ci_roc_null_act  <- ci.auc(roc_null_act, method = "bootstrap", boot.n = 1000)
-print(ci_roc_null_act)
-
-anova(model_glm_null, model_glm_null_act, test = "Chisq")
-roc.test(roc_null, roc_null_act, method = "bootstrap", paired = TRUE, boot.n = 1000)
-
-coords(roc_null_act, "best", ret=c("threshold", "specificity", "sensitivity"), best.method="youden")
-ci.coords(roc_null_act, x = 0.174571, ret = c("sensitivity", "specificity"), 
-          method = "bootstrap", boot.n = 1000)
-
-
-
-
+drop1(model_glm_null, test = "Chisq")
+drop1(model_glm_null_acc, test = "Chisq")
+drop1(model_glm_null_prec, test = "Chisq")
 
 
 ################# # Objerctive 3 #######################
@@ -974,7 +723,6 @@ survfit(Surv(time_to_sustained_decline, sustained_decliner) ~ precuneus_tertiale
 
 
 
-
 ### Multimodal Keplen Mayer curve Arsenii
 MRS_prediction$multimodal_risk_score <- predict(cox_nocov, newdata = MRS_prediction, type = "lp", na.action = na.pass)
 
@@ -993,113 +741,5 @@ summary(fit_multimodal)
 
 
 
-library(survival)
-
-# 1. Align time variable (event time for decliners, last visit for censored)
-MRS_prediction$surv_time <- ifelse(
-  MRS_prediction$sustained_decliner == 1,
-  MRS_prediction$time_to_sustained_decline,
-  MRS_prediction$max_years_from_baseline
-)
-MRS_prediction$surv_time <- pmax(MRS_prediction$surv_time, 0.1)
-
-# 2. Fit Multimodal Model (cox_full) and generate risk scores
-cox_full <- coxph(
-  Surv(surv_time, sustained_decliner) ~ plasma_ptau217_z + cortical_thickness_adsignature_dickson_z + 
-    m_m_acc_z + m_m_precuneus_z + arsenii_hippocampus_avg_act, 
-  data = MRS_prediction
-)
-
-MRS_prediction$risk_score <- predict(cox_full, newdata = MRS_prediction, type = "lp")
-
-MRS_prediction$risk_tertile <- cut(
-  MRS_prediction$risk_score,
-  breaks = quantile(MRS_prediction$risk_score, probs = 0:3/3, na.rm = TRUE),
-  labels = c("Low Risk", "Intermediate Risk", "High Risk"),
-  include.lowest = TRUE
-)
-
-# 3. Median Time-to-Decline: Multimodal Risk Strata
-fit_multimodal_strata <- survfit(Surv(surv_time, sustained_decliner) ~ risk_tertile, data = MRS_prediction)
-print(fit_multimodal_strata)
-
-# 4. Median Time-to-Decline: Significant Unimodal Stratum (ACC Glutamate)
-acc_tertiles <- quantile(MRS_prediction$m_m_acc_z, probs = 0:3/3, na.rm = TRUE)
-MRS_prediction$acc_tertile_cat <- cut(
-  MRS_prediction$m_m_acc_z,
-  breaks = acc_tertiles,
-  labels = c("Low ACC Glu", "Medium ACC Glu", "High ACC Glu"),
-  include.lowest = TRUE
-)
-
-fit_acc_strata <- survfit(Surv(surv_time, sustained_decliner) ~ acc_tertile_cat, data = MRS_prediction)
-print(fit_acc_strata)
-
-# 5. Median Time-to-Decline: Progressor Subset Only (Observed vs. Midpoint)
-decliners <- subset(MRS_prediction, sustained_decliner == 1)
-decliners$midpoint_time <- (pmax(0, decliners$time_to_sustained_decline - 2) + decliners$time_to_sustained_decline) / 2
-
-cat("\n--- Progressors Only (n =", nrow(decliners), ") ---\n")
-cat("Median First Documented Visit (R):", median(decliners$time_to_sustained_decline, na.rm = TRUE), "years\n")
-cat("IQR First Documented Visit (R):", quantile(decliners$time_to_sustained_decline, probs = c(0.25, 0.75), na.rm = TRUE), "years\n")
-cat("Median Interval Midpoint Onset:", median(decliners$midpoint_time, na.rm = TRUE), "years\n")
-cat("IQR Interval Midpoint Onset:", quantile(decliners$midpoint_time, probs = c(0.25, 0.75), na.rm = TRUE), "years\n")
 
 
-
-
-
-
-
-
-
-
-library(survival)
-library(icenReg)
-
-# --- Part A: Follow-up precision-weighted sensitivity check for Slope (N = 54) ---
-time_var <- aggregate(years_from_baseline ~ pscid, data = MRS_core_long_54,
-                      FUN = function(t) sum((t - mean(t))^2))
-names(time_var)[2] <- "time_ss"
-MRS_54_sens <- merge(MRS_core_glu, time_var, by = "pscid")
-
-# 1. Precision-weighted Core vs. Core + ACC Glu (bridges unweighted lm and lmer)
-lm_w_core <- lm(slope_regression_yearly ~ plasma_ptau217_z + cortical_thickness_adsignature_dickson_z +
-                  age_difference + sexe + initiale_age,
-                data = MRS_54_sens, weights = time_ss)
-lm_w_acc  <- update(lm_w_core, . ~ . + m_m_acc_z)
-
-summary(lm_w_acc)
-anova(lm_w_core, lm_w_acc)
-
-# 2. Adjusting unweighted slope model explicitly for total follow-up duration
-lm_fu_core <- lm(slope_regression_yearly ~ plasma_ptau217_z + cortical_thickness_adsignature_dickson_z +
-                   age_difference + sexe + initiale_age + max_years_from_baseline,
-                 data = MRS_54_sens)
-lm_fu_acc  <- update(lm_fu_core, . ~ . + m_m_acc_z)
-anova(lm_fu_core, lm_fu_acc)
-
-# --- Part B: Incremental Time-to-Progression (Interval-Censored Survival, N = 54) ---
-MRS_54_ic <- get_intervals(MRS_54_sens, MRS_prediction_long)
-
-# Semiparametric interval-censored PH: Core vs. Core + ACC Glu
-ic_54_core <- ic_sp(Surv(left_time, right_time, type = "interval2") ~
-                      plasma_ptau217_z + cortical_thickness_adsignature_dickson_z +
-                      age_difference + sexe + initiale_age,
-                    data = MRS_54_ic, model = "ph", bs_samples = 1000)
-
-ic_54_acc  <- ic_sp(Surv(left_time, right_time, type = "interval2") ~
-                      plasma_ptau217_z + cortical_thickness_adsignature_dickson_z +
-                      age_difference + sexe + initiale_age + m_m_acc_z,
-                    data = MRS_54_ic, model = "ph", bs_samples = 1000)
-
-summary(ic_54_acc)
-
-# Parametric Weibull interval-censored LRT (exact nested p-value for incremental fit)
-MRS_54_ic$left_sr <- ifelse(MRS_54_ic$left_time == 0, NA, MRS_54_ic$left_time)
-wb_54_core <- survreg(Surv(left_sr, right_time, type = "interval2") ~
-                        plasma_ptau217_z + cortical_thickness_adsignature_dickson_z +
-                        age_difference + sexe + initiale_age,
-                      data = MRS_54_ic, dist = "weibull")
-wb_54_acc  <- update(wb_54_core, . ~ . + m_m_acc_z)
-anova(wb_54_core, wb_54_acc)

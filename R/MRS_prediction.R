@@ -282,6 +282,36 @@ summary(mixed_model_ptau217)
 
 #anova(mixed_model_ptau217)
 
+
+
+
+# Structure
+mixed_model_thickness <- lmer(
+  moca ~ years_from_baseline * cortical_thickness_adsignature_dickson_z + sexe + diagnostic_nick + education + initiale_age + (1 | pscid),  
+  REML = FALSE, data = MRS_prediction_long)
+summary(mixed_model_thickness)
+
+#thick_slopes <- emtrends(mixed_model_thickness, specs = ~ cortical_thickness_adsignature_dickson_z, 
+#                          var = "years_from_baseline", 
+#                          at = list(cortical_thickness_adsignature_dickson_z = c(-1, 0, 1)))
+#summary(thick_slopes, infer = TRUE)
+#anova(mixed_model_thickness)
+
+
+mixed_model_hipp_mean <- lmer(moca ~ years_from_baseline * hipp_mean_z  + sexe + diagnostic_nick + education + initiale_age + (1 | pscid),  
+                              REML = FALSE, data = MRS_prediction_long)
+summary(mixed_model_hipp_mean)
+
+#hipp_vol_slopes <- emtrends(mixed_model_hipp_mean, specs = ~ hipp_mean_z, 
+#                         var = "years_from_baseline", 
+#                         at = list(hipp_mean_z = c(-1, 1)))
+#summary(hipp_vol_slopes, infer = TRUE)
+#anova(mixed_model_hipp_mean)
+
+MRS_prediction_long$hipp_mean_act_z <- as.numeric(MRS_prediction_long$hipp_mean_act_z)
+MRS_prediction_long$activation_parietal_sup_l <- as.numeric(MRS_prediction_long$activation_parietal_sup_l_z)
+
+
 #   Glutamate 
 
 # Precuneus 
@@ -312,33 +342,6 @@ summary(mixed_model_acc)
 #anova(mixed_model_acc)
 
 
-
-
-# Structure
-mixed_model_thickness <- lmer(
-  moca ~ years_from_baseline * cortical_thickness_adsignature_dickson_z + sexe + diagnostic_nick + education + initiale_age + (1 | pscid),  
-  REML = FALSE, data = MRS_prediction_long)
-summary(mixed_model_thickness)
-
-#thick_slopes <- emtrends(mixed_model_thickness, specs = ~ cortical_thickness_adsignature_dickson_z, 
-#                          var = "years_from_baseline", 
-#                          at = list(cortical_thickness_adsignature_dickson_z = c(-1, 0, 1)))
-#summary(thick_slopes, infer = TRUE)
-#anova(mixed_model_thickness)
-
-
-mixed_model_hipp_mean <- lmer(moca ~ years_from_baseline * hipp_mean_z  + sexe + diagnostic_nick + education + initiale_age + (1 | pscid),  
-                              REML = FALSE, data = MRS_prediction_long)
-summary(mixed_model_hipp_mean)
-
-#hipp_vol_slopes <- emtrends(mixed_model_hipp_mean, specs = ~ hipp_mean_z, 
-#                         var = "years_from_baseline", 
-#                         at = list(hipp_mean_z = c(-1, 1)))
-#summary(hipp_vol_slopes, infer = TRUE)
-#anova(mixed_model_hipp_mean)
-
-MRS_prediction_long$hipp_mean_act_z <- as.numeric(MRS_prediction_long$hipp_mean_act_z)
-MRS_prediction_long$activation_parietal_sup_l <- as.numeric(MRS_prediction_long$activation_parietal_sup_l_z)
 
 # Activation 
 # Hipp
@@ -451,6 +454,7 @@ anova(lm_core, lm_core_precuneus)
 
 
 
+
 ################# Objective 2.  Logistic regression ######################
 names(MRS_prediction)
 ## Overal model sig
@@ -462,10 +466,11 @@ overall_m_sig <- function(model) {
 #overall_m_sig(object)
 
 
+glm.fit
+
 #sink("Table 3.txt")
 # Habib: decliners defined based on flipping to delciner and staying decliner
 names(MRS_prediction)
-
 
 # plasma_ptau217 
 model_glu_ptau217 <- glm(sustained_decliner ~ plasma_ptau217_z + age_difference, data = MRS_prediction, family = "binomial")
@@ -522,7 +527,32 @@ coords(roc_struc_thick, "best", ret=c("threshold", "specificity", "sensitivity")
 
 
 
+library(rms)
 
+formulas <- list(
+  ptau217    = sustained_decliner ~ plasma_ptau217_z,
+  glu_prec   = sustained_decliner ~ m_m_precuneus_z,
+  glu_acc    = sustained_decliner ~ m_m_acc_z,
+  thickness  = sustained_decliner ~ cortical_thickness_adsignature_dickson_z
+)
+
+set.seed(123)
+boot_summary <- lapply(names(formulas), function(nm) {
+  fit <- lrm(formulas[[nm]], data = MRS_prediction, x = TRUE, y = TRUE)
+  val <- validate(fit, method = "boot", B = 1000)
+  
+  data.frame(
+    Model          = nm,
+    N              = fit$stats["Obs"],
+    LRT_p          = fit$stats["P"],
+    AUC_apparent   = (val["Dxy", "index.orig"] + 1) / 2,
+    AUC_corrected  = (val["Dxy", "index.corrected"] + 1) / 2,
+    Calib_Slope    = val["Slope", "index.corrected"],
+    Brier_corrected = val["B", "index.corrected"]
+  )
+})
+
+do.call(rbind, boot_summary)
 ############ Multimodal model ############
 set.seed(1)
 MRS_step <- na.omit(MRS_prediction[, c("sustained_decliner", "plasma_ptau217_z", "age_difference",

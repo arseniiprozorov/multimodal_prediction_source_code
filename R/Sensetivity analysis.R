@@ -79,31 +79,23 @@ MRS_long_54 <- na.omit(MRS_prediction_long[, c("pscid", "moca", "years_from_base
   "m_m_acc_z", "m_m_precuneus_z","plasma_ptau217_z", "cortical_thickness_adsignature_dickson_z",
   "age_difference", "sexe", "diagnostic_nick", "education", "initiale_age")])
 
-
-# ACC Glutamate 
-lmm_core_acc <- lmer(moca ~ years_from_baseline * (plasma_ptau217_z + cortical_thickness_adsignature_dickson_z) +
-    m_m_acc_z + age_difference + sexe + diagnostic_nick + education + initiale_age + (1 | pscid), data = MRS_long_54, REML = FALSE) 
+lmm_core <- lmer(moca ~ years_from_baseline * (plasma_ptau217_z + cortical_thickness_adsignature_dickson_z) +
+    age_difference + sexe + diagnostic_nick + education + initiale_age + (1 | pscid), data = MRS_long_54, REML = FALSE) 
 summary(lmm_core_acc)
 
+# ACC Glutamate 
 lmm_acc <- lmer(moca ~ years_from_baseline * (plasma_ptau217_z + cortical_thickness_adsignature_dickson_z + m_m_acc_z) +
     age_difference + sexe + diagnostic_nick + education + initiale_age + (1 | pscid),data = MRS_long_54, REML = FALSE)
 summary(lmm_acc)
-
-anova(lmm_core_acc, lmm_acc) 
+anova(lmm_core, lmm_acc) 
 
 # Precuneus Glutamate 
-lmm_core_prec <- lmer(moca ~ years_from_baseline * (plasma_ptau217_z + cortical_thickness_adsignature_dickson_z) +
-    m_m_precuneus_z +age_difference + sexe + diagnostic_nick + education + initiale_age + (1 | pscid),data = MRS_long_54, REML = FALSE)
-summary(lmm_core_prec)
-
 lmm_prec <- lmer(moca ~ years_from_baseline * (plasma_ptau217_z + cortical_thickness_adsignature_dickson_z + m_m_precuneus_z) +
     age_difference + sexe + diagnostic_nick + education + initiale_age + (1 | pscid),data = MRS_long_54, REML = FALSE)
 summary(lmm_prec)
 
-anova(lmm_core_prec, lmm_prec)
+anova(lmm_core, lmm_prec)
 #sink()
-
-
 
 
 

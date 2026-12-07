@@ -283,8 +283,6 @@ summary(mixed_model_ptau217)
 #anova(mixed_model_ptau217)
 
 
-
-
 # Structure
 mixed_model_thickness <- lmer(
   moca ~ years_from_baseline * cortical_thickness_adsignature_dickson_z + sexe + diagnostic_nick + education + initiale_age + (1 | pscid),  
@@ -296,7 +294,6 @@ summary(mixed_model_thickness)
 #                          at = list(cortical_thickness_adsignature_dickson_z = c(-1, 0, 1)))
 #summary(thick_slopes, infer = TRUE)
 #anova(mixed_model_thickness)
-
 
 mixed_model_hipp_mean <- lmer(moca ~ years_from_baseline * hipp_mean_z  + sexe + diagnostic_nick + education + initiale_age + (1 | pscid),  
                               REML = FALSE, data = MRS_prediction_long)
@@ -320,7 +317,6 @@ mixed_model_precuneus <- lmer(moca ~  m_m_precuneus_z * years_from_baseline + se
 summary(mixed_model_precuneus)
 
 
-
 #precuneus_slopes <- emtrends(mixed_model_precuneus, specs = ~ m_m_precuneus_z, 
 #                            var = "years_from_baseline", 
 #                            at = list(m_m_precuneus_z = c(-1,0,1)))
@@ -328,7 +324,6 @@ summary(mixed_model_precuneus)
 
 
 #### ACC ##########
-
 
 mixed_model_acc <- lmer(moca ~ years_from_baseline * m_m_acc_z + sexe + diagnostic_nick + education + initiale_age + (1 | pscid),  
                         REML = FALSE, data = MRS_prediction_long)
@@ -454,19 +449,18 @@ anova(lm_core, lm_core_precuneus)
 
 
 
-
 ################# Objective 2.  Logistic regression ######################
+set.seed(1)
 names(MRS_prediction)
 ## Overal model sig
-overall_m_sig <- function(model) {
-  chsq <- model$null.deviance - model$deviance
+overall_m_sig <- function(model) {chsq <- model$null.deviance - model$deviance
   df <- model$df.null - model$df.residual
   pval <- pchisq(chsq, df, lower.tail = FALSE)
   return(data.frame(Chi_Sq = chsq, df = df, p_value = pval))}
 #overall_m_sig(object)
 
-
-glm.fit
+packageVersion("pROC")
+citation("pROC")
 
 #sink("Table 3.txt")
 # Habib: decliners defined based on flipping to delciner and staying decliner
@@ -476,32 +470,44 @@ names(MRS_prediction)
 model_glu_ptau217 <- glm(sustained_decliner ~ plasma_ptau217_z + age_difference, data = MRS_prediction, family = "binomial")
 summary(model_glu_ptau217)
 overall_m_sig(model_glu_ptau217)
+exp(coef(model_glu_ptau217))
+exp(confint(model_glu_ptau217))
 
 roc_ptau217 <- roc(model_glu_ptau217$y, fitted(model_glu_ptau217))
 auc(roc_ptau217)
-
-coords(roc_ptau217, "best", ret=c("threshold", "specificity", "sensitivity"), best.method="youden")
-
+ci.auc(roc_ptau217, method = 'bootstrap', boot.n = 1000)
+#coords(roc_ptau217, "best", ret=c("threshold", "specificity", "sensitivity"), best.method="youden")
+#ci.coords(roc_ptau217,x = "best",input = "threshold", ret=c("threshold", "specificity", "sensitivity"), 
+#          best.method="youden",best.policy = "random", boot.n = 1000)
 
 # Precuneus Glutamate
 model_glu_prec <- glm(sustained_decliner ~ m_m_precuneus_z , data = MRS_prediction, family = "binomial")
 summary(model_glu_prec)
 overall_m_sig(model_glu_prec)
+exp(coef(model_glu_prec))
+exp(confint(model_glu_prec))
 
 roc_glu_prec <- roc(model_glu_prec$y, fitted(model_glu_prec))
 auc(roc_glu_prec)
-
-coords(roc_glu_prec, "best", ret=c("threshold", "specificity", "sensitivity"), best.method="youden")
+ci.auc(roc_glu_prec, method = 'bootstrap', boot.n = 1000)
+#coords(roc_glu_prec, "best", ret=c("threshold", "specificity", "sensitivity"), best.method="youden")
+#ci.coords(roc_glu_prec,x = "best",input = "threshold", ret=c("threshold", "specificity", "sensitivity"), 
+#          best.method="youden",best.policy = "random", boot.n = 1000)
 
 # ACC Glutamate
 model_glu_acc <- glm(sustained_decliner ~ m_m_acc_z  , data = MRS_prediction, family = "binomial")
 summary(model_glu_acc)
 overall_m_sig(model_glu_acc)
+exp(coef(model_glu_acc))
+exp(confint(model_glu_acc))
 
 roc_glu_acc <- roc(model_glu_acc$y, fitted(model_glu_acc))
 auc(roc_glu_acc)
+ci.auc(roc_glu_acc, method = 'bootstrap', boot.n = 1000)
+#coords(roc_glu_acc, "best", ret=c("threshold", "specificity", "sensitivity"), best.method="youden")
+#ci.coords(roc_glu_acc,x = "best",input = "threshold", ret=c("threshold", "specificity", "sensitivity"), 
+#          best.method="youden",best.policy = "random", boot.n = 1000)
 
-coords(roc_glu_acc, "best", ret=c("threshold", "specificity", "sensitivity"), best.method="youden")
 
 
 
@@ -509,10 +515,15 @@ coords(roc_glu_acc, "best", ret=c("threshold", "specificity", "sensitivity"), be
 model_struc_thick <- glm(sustained_decliner ~ cortical_thickness_adsignature_dickson_z  , data = MRS_prediction, family = "binomial")
 summary(model_struc_thick)
 overall_m_sig(model_struc_thick)
+exp(cbind(OR = coef(model_struc_thick), confint(model_struc_thick)))
 
 roc_struc_thick <- roc(model_struc_thick$y, fitted(model_struc_thick))
 auc(roc_struc_thick)
-coords(roc_struc_thick, "best", ret=c("threshold", "specificity", "sensitivity"), best.method="youden")
+ci.auc(roc_struc_thick, method = 'bootstrap', boot.n = 1000)
+
+#coords(roc_struc_thick, "best", ret=c("threshold", "specificity", "sensitivity"), best.method="youden")
+#ci.coords(roc_struc_thick,x = "best",input = "threshold", ret=c("threshold", "specificity", "sensitivity"), 
+#          best.method="youden",best.policy = "random", boot.n = 1000)
 
 
 # Hippocampal Activation
@@ -526,95 +537,60 @@ coords(roc_struc_thick, "best", ret=c("threshold", "specificity", "sensitivity")
 #coords(roc_func_hip, "best", ret=c("threshold", "specificity", "sensitivity"), best.method="youden")
 
 
-
-library(rms)
-
-formulas <- list(
-  ptau217    = sustained_decliner ~ plasma_ptau217_z,
-  glu_prec   = sustained_decliner ~ m_m_precuneus_z,
-  glu_acc    = sustained_decliner ~ m_m_acc_z,
-  thickness  = sustained_decliner ~ cortical_thickness_adsignature_dickson_z
-)
-
-set.seed(123)
-boot_summary <- lapply(names(formulas), function(nm) {
-  fit <- lrm(formulas[[nm]], data = MRS_prediction, x = TRUE, y = TRUE)
-  val <- validate(fit, method = "boot", B = 1000)
-  
-  data.frame(
-    Model          = nm,
-    N              = fit$stats["Obs"],
-    LRT_p          = fit$stats["P"],
-    AUC_apparent   = (val["Dxy", "index.orig"] + 1) / 2,
-    AUC_corrected  = (val["Dxy", "index.corrected"] + 1) / 2,
-    Calib_Slope    = val["Slope", "index.corrected"],
-    Brier_corrected = val["B", "index.corrected"]
-  )
-})
-
-do.call(rbind, boot_summary)
 ############ Multimodal model ############
 set.seed(1)
 MRS_step <- na.omit(MRS_prediction[, c("sustained_decliner", "plasma_ptau217_z", "age_difference",
   "cortical_thickness_adsignature_dickson_z", "m_m_acc_z", "m_m_precuneus_z")])
+
 # Habib multimodal. 
 # 1. Core (p-tau217 + Cortical Thickness)
-model_glm_null <- glm(
-  sustained_decliner ~ plasma_ptau217_z + cortical_thickness_adsignature_dickson_z,
-  data = MRS_step, family = "binomial"
-)
-summary(model_glm_null)
-exp(cbind(OR = coef(model_glm_null), suppressMessages(confint(model_glm_null))))
-overall_m_sig(model_glm_null)
+model_glm_core <- glm(sustained_decliner ~ plasma_ptau217_z + cortical_thickness_adsignature_dickson_z,
+  data = MRS_step, family = "binomial")
+summary(model_glm_core)
+exp(cbind(OR = coef(model_glm_core), confint(model_glm_core)))
+overall_m_sig(model_glm_core)
 
-roc_null <- roc(model_glm_null$y, fitted(model_glm_null), quiet = TRUE)
-auc(roc_null)
-ci.auc(roc_null, method = "bootstrap", boot.n = 5000)
-best_null <- coords(roc_null, "best", ret = c("threshold", "specificity", "sensitivity"), best.method = "youden")
-print(best_null)
-ci.coords(roc_null, x = best_null$threshold[1], ret = c("sensitivity", "specificity"),
-          method = "bootstrap", boot.n = 5000)
+roc_core <- roc(model_glm_core$y, fitted(model_glm_core), quiet = TRUE)
+auc(roc_core)
+ci.auc(roc_core, method = "bootstrap", boot.n = 1000)
+#best_null <- coords(roc_null, "best", ret = c("threshold", "specificity", "sensitivity"), best.method = "youden")
+#print(best_null)
+#ci.coords(roc_null, x = best_null$threshold[1], ret = c("sensitivity", "specificity"),
+#          method = "bootstrap", boot.n = 5000)
 
 # 2. Core + ACC Glutamate
-model_glm_null_acc <- glm(
-  sustained_decliner ~ plasma_ptau217_z + cortical_thickness_adsignature_dickson_z + m_m_acc_z,
-  data = MRS_step, family = "binomial"
-)
-summary(model_glm_null_acc)
-exp(cbind(OR = coef(model_glm_null_acc), suppressMessages(confint(model_glm_null_acc))))
-overall_m_sig(model_glm_null_acc)
-anova(model_glm_null, model_glm_null_acc, test = "Chisq")
+model_glm_core_acc <- glm(sustained_decliner ~ plasma_ptau217_z + cortical_thickness_adsignature_dickson_z + m_m_acc_z,
+  data = MRS_step, family = "binomial")
+summary(model_glm_core_acc)
+exp(coef(model_glm_core_acc))
+exp(confint(model_glm_core_acc))
+overall_m_sig(model_glm_core_acc)
+anova(model_glm_core, model_glm_core_acc, test = "Chisq")
 
-roc_null_acc <- roc(model_glm_null_acc$y, fitted(model_glm_null_acc), quiet = TRUE)
-auc(roc_null_acc)
-ci.auc(roc_null_acc, method = "bootstrap", boot.n = 5000)
-best_acc <- coords(roc_null_acc, "best", ret = c("threshold", "specificity", "sensitivity"), best.method = "youden")
-print(best_acc)
-ci.coords(roc_null_acc, x = best_acc$threshold[1], ret = c("sensitivity", "specificity"),
-          method = "bootstrap", boot.n = 5000)
+roc_core_acc <- roc(model_glm_core_acc$y, fitted(model_glm_core_acc), quiet = TRUE)
+auc(roc_core_acc)
+ci.auc(roc_core_acc, method = "bootstrap", boot.n = 1000)
+#best_acc <- coords(roc_null_acc, "best", ret = c("threshold", "specificity", "sensitivity"), best.method = "youden")
+#print(best_acc)
+#ci.coords(roc_null_acc, x = best_acc$threshold[1], ret = c("sensitivity", "specificity"),
+#          method = "bootstrap", boot.n = 5000)
 
 # 3. Core + Precuneus Glutamate
-model_glm_null_prec <- glm(
-  sustained_decliner ~ plasma_ptau217_z + cortical_thickness_adsignature_dickson_z + m_m_precuneus_z,
-  data = MRS_step, family = "binomial"
-)
-summary(model_glm_null_prec)
-exp(cbind(OR = coef(model_glm_null_prec), suppressMessages(confint(model_glm_null_prec))))
-overall_m_sig(model_glm_null_prec)
-anova(model_glm_null, model_glm_null_prec, test = "Chisq")
+model_glm_core_prec <- glm(sustained_decliner ~ plasma_ptau217_z + cortical_thickness_adsignature_dickson_z + m_m_precuneus_z,
+  data = MRS_step, family = "binomial")
+summary(model_glm_core_prec)
+exp(cbind(OR = coef(model_glm_core_prec), suppressMessages(confint(model_glm_core_prec))))
+overall_m_sig(model_glm_core_prec)
+anova(model_glm_core, model_glm_core_prec, test = "Chisq")
 
-roc_null_prec <- roc(model_glm_null_prec$y, fitted(model_glm_null_prec), quiet = TRUE)
-auc(roc_null_prec)
-ci.auc(roc_null_prec, method = "bootstrap", boot.n = 5000)
-best_prec <- coords(roc_null_prec, "best", ret = c("threshold", "specificity", "sensitivity"), best.method = "youden")
-print(best_prec)
-ci.coords(roc_null_prec, x = best_prec$threshold[1], ret = c("sensitivity", "specificity"),
-          method = "bootstrap", boot.n = 5000)
+roc_core_prec <- roc(model_glm_core_prec$y, fitted(model_glm_core_prec), quiet = TRUE)
+auc(roc_core_prec)
+ci.auc(roc_core_prec, method = "bootstrap", boot.n = 1000)
+#best_prec <- coords(roc_null_prec, "best", ret = c("threshold", "specificity", "sensitivity"), best.method = "youden")
+#print(best_prec)
+#ci.coords(roc_null_prec, x = best_prec$threshold[1], ret = c("sensitivity", "specificity"),
+#          method = "bootstrap", boot.n = 5000)
 
-
-drop1(model_glm_null, test = "Chisq")
-drop1(model_glm_null_acc, test = "Chisq")
-drop1(model_glm_null_prec, test = "Chisq")
 
 
 ################# # Objerctive 3 #######################
@@ -633,14 +609,6 @@ names(MRS_prediction_long)
 
 # Bootstrap function
 library(survival)
-
-# Generic bootstrap function for any fitted coxph model
-boot_cox <- function(fit, B = 1000) {df_original <- eval(fit$call$data); f <- fit$formula
-  vars <- all.vars(f); df_model <- na.omit(df_original[, vars])
-  boot_mat <- replicate(B, {b_df <- df_model[sample(nrow(df_model), replace = TRUE), ]
-  exp(coef(coxph(f, data = b_df)))})
-  t(apply(boot_mat, 1, quantile, probs = c(0.025, 0.5, 0.975), na.rm = TRUE))}
-# Cox models
 
 surv_acc <- coxph(Surv(time_to_sustained_decline , sustained_decliner) ~ m_m_acc_z  + initiale_age, data = MRS_prediction)
 summary(surv_acc)
@@ -725,7 +693,6 @@ MRS_prediction$cortical_thick_tertiales <- cut(MRS_prediction$cortical_thickness
 MRS_prediction$hip_act_tertiales <- cut(MRS_prediction$arsenii_hippocampus_avg_act, 
                                         breaks = hip_act_tertiles, labels = c("Low Hipp Act", "Medium Hipp Act", "High Hipp Act"), 
                                         include.lowest = TRUE)
-
 
 
 survfit(Surv(time_to_sustained_decline, sustained_decliner) ~ acc_tertiales, data = MRS_prediction)

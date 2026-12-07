@@ -81,7 +81,7 @@ MRS_long_54 <- na.omit(MRS_prediction_long[, c("pscid", "moca", "years_from_base
 
 lmm_core <- lmer(moca ~ years_from_baseline * (plasma_ptau217_z + cortical_thickness_adsignature_dickson_z) +
     age_difference + sexe + diagnostic_nick + education + initiale_age + (1 | pscid), data = MRS_long_54, REML = FALSE) 
-summary(lmm_core_acc)
+summary(lmm_core)
 
 # ACC Glutamate 
 lmm_acc <- lmer(moca ~ years_from_baseline * (plasma_ptau217_z + cortical_thickness_adsignature_dickson_z + m_m_acc_z) +
@@ -175,57 +175,6 @@ auc(roc_model_nocov_step_sig)
 coords(roc_model_nocov_step_sig, "best", ret=c("threshold", "specificity", "sensitivity"), best.method="youden")
 overall_m_sig(model_nocov_step_sig)
 
-
-
-
-############ One leave out cross validation ##############
-library(pROC)
-
-# ==============================================================================
-# 1. Master LOOCV Function (Computes true out-of-sample metrics)
-# ==============================================================================
-run_loocv <- function(formula_str, data, model_name) {
-  form <- as.formula(formula_str)
-  vars <- all.vars(form)
-  
-  # Extract relevant columns and handle missing data per model
-  clean_data <- as.data.frame(data[, vars, drop = FALSE])
-  clean_data <- clean_data[complete.cases(clean_data), ]
-  
-  n <- nrow(clean_data)
-  cv_predictions <- numeric(n)
-  
-  # Leave-One-Out Loop
-  for (i in 1:n) {
-    train_set <- clean_data[-i, ]
-    test_set  <- clean_data[i, ]
-    
-    fit <- glm(form, data = train_set, family = binomial())
-    cv_predictions[i] <- predict(fit, newdata = test_set, type = "response")
-  }
-  
-  # Out-of-sample ROC and optimal threshold (Youden index)
-  actual_outcomes <- clean_data[[vars[1]]]
-  roc_cv <- pROC::roc(actual_outcomes, cv_predictions, quiet = TRUE)
-  coords_cv <- pROC::coords(roc_cv, "best", ret = c("threshold", "specificity", "sensitivity"), best.method = "youden")
-  
-  if (!is.null(nrow(coords_cv)) && nrow(coords_cv) > 1) {
-    coords_cv <- coords_cv[1, ]
-  }
-  
-  predicted_classes <- ifelse(cv_predictions >= coords_cv$threshold, 1, 0)
-  acc_cv <- mean(predicted_classes == actual_outcomes)
-  
-  return(data.frame(
-    Model          = model_name,
-    N              = n,
-    CV_AUC         = round(pROC::auc(roc_cv) * 100, 1),
-    CV_Accuracy    = round(acc_cv * 100, 1),
-    CV_Sensitivity = round(coords_cv$sensitivity * 100, 1),
-    CV_Specificity = round(coords_cv$specificity * 100, 1),
-    Optimal_Cutoff = round(coords_cv$threshold, 3)
-  ))
-}
 
 
 
